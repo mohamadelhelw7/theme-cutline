@@ -1,0 +1,69 @@
+{% doc %}
+  Renders the measuring tape: a band in the tape color with real tick marks (millimetres, half
+  centimetres and centimetres), the centimetre numbers, and optional words printed along it. Ticks,
+  numbers and words all sit on the same strip, so they roll together. Two identical copies of the
+  strip follow each other, so the loop never shows a seam; screen readers hear the words once.
+
+  @param {string} [text] - Words printed along the tape, separated by commas
+  @param {number} [speed] - Seconds for one loop, default 45
+  @param {string} [class] - Extra classes: tape-band--tilt, tape-band--tilt-steep, tape-band--large
+  @param {boolean} [numbers] - Print the centimetre numbers, default true
+
+  @example
+  {% render 'tape-band', text: 'New season, Free exchanges', class: 'tape-band--tilt' %}
+{% enddoc %}
+
+{%- liquid
+  assign tape_items = text | split: ','
+  assign tape_speed = speed | default: 45
+  assign tape_numbers = true
+  if numbers == false
+    assign tape_numbers = false
+  endif
+  assign tape_label = ''
+  for item in tape_items
+    assign item_text = item | strip
+    if item_text != blank
+      if tape_label != blank
+        assign tape_label = tape_label | append: ' · '
+      endif
+      assign tape_label = tape_label | append: item_text
+    endif
+  endfor
+  assign tape_classes = 'tape-band'
+  if tape_label != blank
+    assign tape_classes = tape_classes | append: ' tape-band--words'
+  endif
+  unless tape_numbers
+    assign tape_classes = tape_classes | append: ' tape-band--plain'
+  endunless
+-%}
+
+<div class="{{ tape_classes }} {{ class }}" style="--tape-speed: {{ tape_speed }}s;" dir="ltr">
+  {%- if tape_label != blank -%}
+    <p class="visually-hidden">{{ tape_label | escape }}</p>
+  {%- endif -%}
+  <div class="tape-band__track" aria-hidden="true">
+    {%- for round in (1..2) -%}
+      <span class="tape-band__strip">
+        <span class="tape-band__marks">
+          {%- for cm in (1..60) -%}
+            <span class="tape-band__cm">{% if tape_numbers %}{{ cm }}{% endif %}</span>
+          {%- endfor -%}
+        </span>
+        {%- if tape_label != blank -%}
+          <span class="tape-band__words">
+            {%- for repeat in (1..3) -%}
+              {%- for item in tape_items -%}
+                {%- assign item_text = item | strip -%}
+                {%- if item_text != blank -%}
+                  <span class="tape-band__word">{{ item_text | escape }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endfor -%}
+          </span>
+        {%- endif -%}
+      </span>
+    {%- endfor -%}
+  </div>
+</div>

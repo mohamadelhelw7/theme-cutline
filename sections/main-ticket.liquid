@@ -1,0 +1,686 @@
+{%- comment -%}
+  Cutline's product page. The photos are laid out like a cutting table: the first large, the rest two
+  to a row. A tailor's measuring tape runs down the edge of the photos and moves as shoppers scroll, as
+  if it were measuring them. Beside them, a card ticket hangs from a safety pin and stays in view: the
+  collection and type, the name, the price and rating, a cut line, every buying block, the description
+  and the details. Sizes sit as marks on a strip of tape, and the ticket swings when one is picked.
+  On phones the photos swipe and the tape runs along under them.
+{%- endcomment -%}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign zoom_id = 'Zoom-' | append: section.id
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+  assign home_collection = collection
+  if home_collection == blank
+    assign home_collection = product.collections.first
+  endif
+  assign start_index = 0
+  assign media_count = 0
+  for media in product.media
+    if media.media_type == 'image' or media.media_type == 'video' or media.media_type == 'external_video'
+      if current_variant.featured_media and media.id == current_variant.featured_media.id
+        assign start_index = media_count
+      endif
+      assign media_count = media_count | plus: 1
+    endif
+  endfor
+-%}
+
+<product-info
+  class="ticketp ticketp--{{ section.settings.photo_layout }} ticketp--photos-{{ section.settings.photo_position }}{% if section.settings.sticky_ticket %} ticketp--sticky{% endif %} color-{{ section.settings.color_scheme }}"
+  data-section="{{ section.id }}"
+  data-url="{{ product.url }}"
+  data-update-url="true"
+  style="--photo-ratio: {{ section.settings.photo_ratio }};"
+>
+  <div class="ticketp__inner page-width">
+    <ticket-gallery class="ticketp__gallery{% if section.settings.show_tape %} ticketp__gallery--tape{% endif %}" data-zoom="{{ zoom_id }}" data-start="{{ start_index }}">
+      {%- if section.settings.show_tape -%}
+        <div class="ticketp__rule" aria-hidden="true">
+          <div class="ticketp__rule-strip" dir="ltr">
+            {%- for cm in (0..150) -%}<span>{{ cm }}</span>{%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="ticketp__track" data-track tabindex="-1">
+        {%- assign shot = 0 -%}
+        {%- for media in product.media -%}
+          {%- unless media.media_type == 'image' or media.media_type == 'video' or media.media_type == 'external_video' -%}{%- continue -%}{%- endunless -%}
+          <div class="ticketp__shot" data-shot="{{ shot }}" data-media-id="{{ media.id }}">
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {%- liquid
+                  assign media_alt = media.alt | default: product.title | escape
+                  assign shot_loading = 'lazy'
+                  if shot < 2
+                    assign shot_loading = 'eager'
+                  endif
+                  assign shot_sizes = '(min-width: 990px) 28vw, 100vw'
+                  if shot == 0 or section.settings.photo_layout == 'stack'
+                    assign shot_sizes = '(min-width: 990px) 56vw, 100vw'
+                  endif
+                -%}
+                <button type="button" class="ticketp__zoom" data-modal-open="{{ zoom_id }}" data-zoom-to="{{ media.id }}" aria-label="{{ 'products.product.zoom' | t: number: forloop.index }}">
+                  {{ media | image_url: width: 1800 | image_tag: loading: shot_loading, widths: '500, 800, 1100, 1400, 1800', sizes: shot_sizes, alt: media_alt }}
+                </button>
+              {%- else -%}
+                {{ media | media_tag: image_size: '1400x', autoplay: false, loop: false, controls: true }}
+            {%- endcase -%}
+          </div>
+          {%- assign shot = shot | plus: 1 -%}
+        {%- else -%}
+          <div class="ticketp__shot">{% render 'media-placeholder', kind: 'product', index: 1, label: product.title %}</div>
+        {%- endfor -%}
+      </div>
+
+      {%- if media_count > 1 -%}
+        <p class="ticketp__count" aria-hidden="true"><span data-count>{{ start_index | plus: 1 }}</span> / {{ media_count }}</p>
+      {%- endif -%}
+    </ticket-gallery>
+
+    <div class="ticketp__hang">
+      {% render 'safety-pin', class: 'ticketp__pin' %}
+      <div class="ticketp__ticket" data-swing-ticket>
+        <div class="ticketp__stub">
+          {%- if home_collection != blank -%}
+            <a href="{{ home_collection.url }}">{{ home_collection.title | escape }}</a>
+          {%- endif -%}
+          {%- if product.type != blank -%}
+            <span>{{ product.type | escape }}</span>
+          {%- endif -%}
+          {%- if current_variant.sku != blank -%}
+            <span class="ticketp__sku" data-update="sku">{{ 'products.product.sku' | t }} {{ current_variant.sku | escape }}</span>
+          {%- endif -%}
+        </div>
+        <h1 class="ticketp__title">{{ product.title | escape }}</h1>
+        <div class="ticketp__priceline">
+          {% content_for 'block', type: 'product-price', id: 'price' %}
+          {%- if rating != blank -%}
+            <a class="ticketp__rating" href="#reviews">
+              {% render 'stars', rating: rating.rating, scale: rating.scale_max %}
+              <span><bdi dir="ltr">{{ rating.rating | round: 1 }}</bdi>{% if rating_count > 0 %} · {{ rating_count }}{% endif %}</span>
+            </a>
+          {%- endif -%}
+        </div>
+        <span class="cut-line ticketp__cut" aria-hidden="true"></span>
+        <div class="ticketp__blocks">
+          {% content_for 'blocks' %}
+        </div>
+        {%- if section.settings.show_description -%}
+          {% content_for 'block', type: 'product-description', id: 'description' %}
+        {%- endif -%}
+        {% content_for 'block', type: 'accordion', id: 'details' %}
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.sticky_atc != 'off' -%}
+    <sticky-atc class="sticky-atc sticky-atc--{{ section.settings.sticky_atc }} color-{{ section.settings.color_scheme }}" data-target="{{ form_id }}">
+      <div class="sticky-atc__inner page-width">
+        <div class="sticky-atc__media">
+          {%- if product.featured_media -%}
+            {{ product.featured_media | image_url: width: 120, height: 120, crop: 'center' | image_tag: loading: 'lazy', alt: '' }}
+          {%- endif -%}
+        </div>
+        <div class="sticky-atc__info">
+          <span class="sticky-atc__title">{{ product.title | escape }}</span>
+          <div data-update="sticky-price">{% render 'price', variant: current_variant %}</div>
+        </div>
+        <div class="sticky-atc__button" data-update="sticky-button">
+          <button
+            type="submit"
+            form="{{ form_id }}"
+            class="button button--primary"
+            {% unless current_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            {%- if current_variant.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </button>
+        </div>
+      </div>
+    </sticky-atc>
+  {%- endif -%}
+
+  <script type="application/json" data-product-variants>
+    {{ product.variants | json }}
+  </script>
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+</product-info>
+
+{%- if product.media.size > 0 -%}
+  <dialog id="{{ zoom_id }}" class="modal zoom-modal" aria-label="{{ 'products.product.gallery' | t }}">
+    <button type="button" class="icon-button modal__close" data-modal-close aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icon', icon: 'close' %}
+    </button>
+    <ul class="zoom-modal__list" role="list">
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' -%}
+          <li data-zoom-media="{{ media.id }}">
+            {{ media | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '1000, 1600, 2400', sizes: '100vw', alt: media.alt }}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </dialog>
+{%- endif -%}
+
+{% javascript %}
+  if (!customElements.get('ticket-gallery')) {
+    class TicketGallery extends HTMLElement {
+      connectedCallback() {
+        this.track = this.querySelector('[data-track]');
+        this.shots = Array.from(this.querySelectorAll('[data-shot]'));
+        this.count = this.querySelector('[data-count]');
+        this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.phone = window.matchMedia('(max-width: 989px)');
+        this.index = Number(this.dataset.start) || 0;
+
+        // The tape follows the scroll on computers and the swipe on phones
+        this.measure = () => {
+          if (this.frame) return;
+          this.frame = requestAnimationFrame(() => {
+            this.frame = null;
+            let shift = 0;
+            if (this.phone.matches) {
+              shift = Math.abs(this.track?.scrollLeft || 0) / 2.5;
+            } else {
+              const box = this.getBoundingClientRect();
+              shift = Math.min(Math.max(-box.top + 120, 0), box.height);
+            }
+            this.style.setProperty('--shift', shift.toFixed(1));
+          });
+        };
+        window.addEventListener('scroll', this.measure, { passive: true });
+        this.track?.addEventListener(
+          'scroll',
+          () => {
+            this.measure();
+            if (!this.phone.matches) return;
+            const width = this.track.clientWidth || 1;
+            this.mark(Math.round(Math.abs(this.track.scrollLeft) / width));
+          },
+          { passive: true }
+        );
+        this.measure();
+        if (this.index && this.phone.matches) this.go(this.index, true);
+
+        this.addEventListener('click', (event) => {
+          const opener = event.target.closest('[data-zoom-to]');
+          if (!opener) return;
+          const dialog = document.getElementById(this.dataset.zoom);
+          const target = dialog?.querySelector(`[data-zoom-media="${opener.dataset.zoomTo}"]`);
+          if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+        });
+
+        this.info = this.closest('product-info');
+        this.ticket = this.info?.querySelector('[data-swing-ticket]');
+        this.onVariant = (event) => {
+          this.swing();
+          const id = event.detail?.variant?.featured_media?.id;
+          if (!id) return;
+          const index = this.shots.findIndex((shot) => shot.dataset.mediaId === String(id));
+          if (index >= 0) this.go(index);
+        };
+        this.info?.addEventListener('variant:change', this.onVariant);
+      }
+      disconnectedCallback() {
+        window.removeEventListener('scroll', this.measure);
+        this.info?.removeEventListener('variant:change', this.onVariant);
+      }
+      go(index, instant) {
+        const shot = this.shots[index];
+        if (!shot) return;
+        const behavior = instant || this.reduce ? 'auto' : 'smooth';
+        if (this.phone.matches && this.track) {
+          const rtl = getComputedStyle(this).direction === 'rtl';
+          const left = rtl ? -(this.track.scrollWidth - shot.offsetLeft - shot.offsetWidth) : shot.offsetLeft;
+          this.track.scrollTo({ left, behavior });
+        } else {
+          const box = shot.getBoundingClientRect();
+          if (box.top < 0 || box.bottom > window.innerHeight) shot.scrollIntoView({ block: 'center', behavior });
+        }
+        this.mark(index);
+      }
+      mark(index) {
+        if (index === this.index) return;
+        this.index = index;
+        this.shots.forEach((shot, i) => {
+          if (i !== index) shot.querySelector('video')?.pause();
+        });
+        if (this.count) this.count.textContent = String(index + 1);
+      }
+      swing() {
+        if (!this.ticket || this.reduce) return;
+        this.ticket.classList.remove('is-swinging');
+        void this.ticket.offsetWidth;
+        this.ticket.classList.add('is-swinging');
+      }
+    }
+    customElements.define('ticket-gallery', TicketGallery);
+  }
+{% endjavascript %}
+
+{% stylesheet %}
+  .ticketp {
+    position: relative;
+    display: block;
+    overflow-x: clip;
+    padding-top: clamp(18px, 2.6vw, 36px);
+    padding-bottom: var(--space-medium);
+  }
+  .ticketp__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    gap: 28px clamp(28px, 4.5vw, 72px);
+    align-items: start;
+  }
+  .ticketp--photos-end .ticketp__gallery {
+    order: 2;
+  }
+
+  /* Photos on the cutting table: the first large, the rest two to a row */
+  .ticketp__gallery {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+  }
+  .ticketp__gallery--tape {
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .ticketp__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+    outline: none;
+  }
+  .ticketp--stack .ticketp__track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ticketp__shot {
+    position: relative;
+    aspect-ratio: var(--photo-ratio, 0.8);
+    overflow: hidden;
+    background: var(--tape-tint, var(--tint-1));
+  }
+  .ticketp--table .ticketp__shot:first-child {
+    grid-column: 1 / -1;
+  }
+  .ticketp__zoom {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .ticketp__shot img,
+  .ticketp__shot video,
+  .ticketp__shot iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ticketp__count {
+    display: none;
+    margin: 0;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+
+  /* The tape beside the photos: it stays in view and slides as the page scrolls */
+  .ticketp__rule {
+    position: sticky;
+    top: calc(var(--header-height, 0px) + 16px);
+    height: calc(100svh - var(--header-height, 0px) - 32px);
+    max-height: 100%;
+    overflow: hidden;
+    background: var(--tape, #f2c230);
+    color: var(--tape-text, #141414);
+    box-shadow: 6px 0 14px -10px rgb(0 0 0 / 0.4);
+  }
+  .ticketp__rule-strip {
+    display: grid;
+    translate: 0 calc(var(--shift, 0) * -1px);
+    background-image:
+      repeating-linear-gradient(180deg, var(--tape-text, #141414) 0 1.5px, transparent 1.5px 40px),
+      repeating-linear-gradient(180deg, transparent 0 20px, var(--tape-text, #141414) 20px 21px, transparent 21px 40px),
+      repeating-linear-gradient(180deg, var(--tape-text, #141414) 0 1px, transparent 1px 4px);
+    background-size: 15px 100%, 10px 100%, 6px 100%;
+    background-repeat: no-repeat;
+    will-change: translate;
+  }
+  [dir='rtl'] .ticketp__rule-strip {
+    background-position: right top;
+  }
+  .ticketp__rule-strip span {
+    display: block;
+    height: 40px;
+    padding: 3px 3px 0 0;
+    text-align: end;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* The ticket, hung from a safety pin */
+  .ticketp__hang {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+  .ticketp--sticky .ticketp__hang {
+    position: sticky;
+    top: calc(var(--header-height, 0px) + 12px);
+  }
+  .ticketp__pin {
+    position: relative;
+    z-index: 2;
+    width: 58px;
+    height: 23px;
+    margin-bottom: -12px;
+    rotate: -8deg;
+  }
+  .ticketp__ticket {
+    position: relative;
+    width: 100%;
+    padding: 34px clamp(20px, 2.4vw, 32px) clamp(22px, 2.4vw, 30px) clamp(20px, 2.4vw, 32px);
+    padding-inline-end: calc(clamp(20px, 2.4vw, 32px) + 18px);
+    border: 1px solid var(--color-text);
+    background: var(--ticket-paper, var(--color-bg));
+    color: var(--color-text);
+    box-shadow: 0 34px 60px -40px rgb(0 0 0 / 0.5);
+    transform-origin: 50% -12px;
+    rotate: 0.8deg;
+  }
+  /* A strip of tape down the ticket's edge */
+  .ticketp__ticket::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    inset-inline-end: -1px;
+    width: 18px;
+    background-color: var(--tape, #f2c230);
+    background-image:
+      repeating-linear-gradient(180deg, var(--tape-text, #141414) 0 1.5px, transparent 1.5px 40px),
+      repeating-linear-gradient(180deg, var(--tape-text, #141414) 0 1px, transparent 1px 4px);
+    background-size: 9px 100%, 5px 100%;
+    background-repeat: no-repeat;
+    border-inline-start: 1px solid var(--color-text);
+  }
+  .ticketp__ticket.is-swinging {
+    animation: ticketp-swing 1.4s cubic-bezier(0.25, 0.9, 0.3, 1);
+  }
+  @keyframes ticketp-swing {
+    0% { rotate: 0.8deg; }
+    25% { rotate: -2.6deg; }
+    50% { rotate: 2.2deg; }
+    75% { rotate: -0.4deg; }
+    100% { rotate: 0.8deg; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticketp__ticket {
+      animation: ticketp-hang 1.6s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+    }
+  }
+  @keyframes ticketp-hang {
+    0% { opacity: 0; rotate: -5deg; translate: 0 -14px; }
+    40% { opacity: 1; rotate: 2.6deg; translate: 0 0; }
+    70% { rotate: -0.4deg; }
+    100% { opacity: 1; rotate: 0.8deg; }
+  }
+  .ticketp__stub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0 0 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed color-mix(in srgb, var(--color-text) 35%, transparent);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ticketp__stub a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .ticketp__stub a:hover {
+    color: var(--color-text);
+  }
+  .ticketp__sku {
+    margin-inline-start: auto;
+  }
+  .ticketp__title {
+    margin: 0;
+    font-weight: 800;
+    font-size: calc(clamp(2rem, 3.2vw, 3rem) * var(--heading-scale, 1));
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .ticketp__priceline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: 12px 0 16px;
+  }
+  .ticketp__priceline .price {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .ticketp__priceline .price__compare {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .ticketp__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+  .ticketp__cut {
+    margin-bottom: 16px;
+  }
+  .ticketp__blocks {
+    display: grid;
+    gap: 18px;
+  }
+  .ticketp__ticket > .product-description,
+  .ticketp__ticket > :is(.accordion, .accordion-block) {
+    margin-top: 20px;
+  }
+
+  /* Sizes as marks on a strip of tape; the chosen one is boxed in black */
+  .ticketp .variant-picker__values:not(:has(.variant-picker__swatch)) {
+    gap: 0;
+    padding: 14px 6px 4px;
+    background-color: var(--tape, #f2c230);
+    background-image:
+      repeating-linear-gradient(90deg, var(--tape-text, #141414) 0 1.5px, transparent 1.5px 40px),
+      repeating-linear-gradient(90deg, transparent 0 20px, var(--tape-text, #141414) 20px 21px, transparent 21px 40px),
+      repeating-linear-gradient(90deg, var(--tape-text, #141414) 0 1px, transparent 1px 4px);
+    background-size: 100% 11px, 100% 7px, 100% 4px;
+    background-repeat: no-repeat;
+    color: var(--tape-text, #141414);
+  }
+  .ticketp .variant-picker__values:not(:has(.variant-picker__swatch)) .variant-picker__pill {
+    min-width: 44px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1.5px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .ticketp .variant-picker__values:not(:has(.variant-picker__swatch)) .variant-picker__pill:hover {
+    border-color: var(--tape-text, #141414);
+  }
+  .ticketp .variant-picker__values:not(:has(.variant-picker__swatch)) input:checked + .variant-picker__pill {
+    background: var(--tape-text, #141414);
+    border-color: var(--tape-text, #141414);
+    color: var(--tape, #f2c230);
+  }
+
+  @media (max-width: 989px) {
+    .ticketp__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ticketp--photos-end .ticketp__gallery {
+      order: 0;
+    }
+    .ticketp__gallery,
+    .ticketp__gallery--tape {
+      grid-template-columns: minmax(0, 1fr);
+      margin-inline: calc(var(--gutter) * -1);
+    }
+    .ticketp__track,
+    .ticketp--stack .ticketp__track {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .ticketp__track::-webkit-scrollbar {
+      display: none;
+    }
+    .ticketp__shot {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+    .ticketp__rule {
+      position: relative;
+      top: auto;
+      order: 2;
+      height: 26px;
+      max-height: none;
+      box-shadow: 0 6px 12px -8px rgb(0 0 0 / 0.4);
+    }
+    .ticketp__rule-strip {
+      display: flex;
+      width: max-content;
+      translate: calc(var(--shift, 0) * -1px) 0;
+      background-image:
+        repeating-linear-gradient(90deg, var(--tape-text, #141414) 0 1.5px, transparent 1.5px 40px),
+        repeating-linear-gradient(90deg, transparent 0 20px, var(--tape-text, #141414) 20px 21px, transparent 21px 40px),
+        repeating-linear-gradient(90deg, var(--tape-text, #141414) 0 1px, transparent 1px 4px);
+      background-size: 100% 11px, 100% 7px, 100% 4px;
+    }
+    .ticketp__rule-strip span {
+      width: 40px;
+      height: 26px;
+      padding: 13px 0 0 3px;
+      text-align: start;
+    }
+    .ticketp__count {
+      display: block;
+      order: 3;
+      padding-inline: var(--gutter);
+      text-align: center;
+    }
+    .ticketp--sticky .ticketp__hang {
+      position: relative;
+      top: auto;
+    }
+    .ticketp__ticket {
+      rotate: 0.4deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticketp__rule-strip {
+      translate: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product ticket",
+  "tag": "section",
+  "class": "ticket-page-section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Photos" },
+    {
+      "type": "select",
+      "id": "photo_layout",
+      "label": "Photos on computers",
+      "options": [
+        { "value": "table", "label": "Cutting table: the first large, the rest two to a row" },
+        { "value": "pairs", "label": "Two to a row" },
+        { "value": "stack", "label": "One under another" }
+      ],
+      "default": "table"
+    },
+    {
+      "type": "select",
+      "id": "photo_position",
+      "label": "Photo side",
+      "options": [
+        { "value": "start", "label": "At the start, ticket at the end" },
+        { "value": "end", "label": "At the end, ticket at the start" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "photo_ratio",
+      "label": "Photo shape",
+      "options": [
+        { "value": "0.8", "label": "Portrait 4:5" },
+        { "value": "0.75", "label": "Portrait 3:4" },
+        { "value": "0.667", "label": "Tall 2:3" },
+        { "value": "1", "label": "Square" }
+      ],
+      "default": "0.8"
+    },
+    { "type": "checkbox", "id": "show_tape", "label": "Measuring tape beside the photos", "info": "It moves as shoppers scroll, as if it were measuring the photos. On phones it runs under them and moves with the swipe.", "default": true },
+    { "type": "header", "content": "Ticket" },
+    { "type": "checkbox", "id": "sticky_ticket", "label": "Keep the ticket in view while the photos scroll", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show the description", "default": true },
+    { "type": "paragraph", "content": "The ticket swings when shoppers pick a size or color, and sizes sit as marks on a strip of tape." },
+    {
+      "type": "select",
+      "id": "sticky_atc",
+      "label": "Sticky add to cart bar",
+      "options": [
+        { "value": "mobile", "label": "Mobile only" },
+        { "value": "always", "label": "Always" },
+        { "value": "off", "label": "Off" }
+      ],
+      "default": "mobile"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,48 @@
+{% doc %}
+  One review on the Review tickets section: a card ticket pinned to the tape, with the stars, the review,
+  the customer's name and the piece they bought.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign tag = block.settings
+  assign tag_product = tag.product
+-%}
+
+<li class="rticket" {{ block.shopify_attributes }}>
+  {% render 'safety-pin', class: 'rticket__pin' %}
+  <figure class="rticket__paper">
+    {%- if tag.photo != blank -%}
+      <span class="rticket__photo">
+        {%- assign photo_alt = tag.name | default: tag_product.title | escape -%}
+        {{ tag.photo | image_url: width: 600 | image_tag: loading: 'lazy', widths: '200, 400, 600', sizes: '260px', alt: photo_alt }}
+      </span>
+    {%- endif -%}
+    <span class="rticket__stars" role="img" aria-label="{{ 'sections.reviews.rating' | t: rating: tag.rating | escape }}">
+      {%- for i in (1..5) -%}<span{% if i > tag.rating %} class="is-off"{% endif %}>★</span>{%- endfor -%}
+    </span>
+    <blockquote class="rticket__quote">{{ tag.quote }}</blockquote>
+    <figcaption class="rticket__who">
+      {%- if tag.name != blank -%}<span class="rticket__name">{{ tag.name | escape }}</span>{%- endif -%}
+      {%- if tag_product != blank -%}
+        <a class="rticket__product" href="{{ tag_product.url }}">{{ tag_product.title | escape }}</a>
+      {%- endif -%}
+    </figcaption>
+  </figure>
+</li>
+
+{% schema %}
+{
+  "name": "Review",
+  "settings": [
+    { "type": "paragraph", "content": "Paste a real review only." },
+    { "type": "richtext", "id": "quote", "label": "Review", "default": "<p>Paste a real customer review here.</p>" },
+    { "type": "text", "id": "name", "label": "Customer name", "default": "Customer name" },
+    { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+    { "type": "product", "id": "product", "label": "Piece they bought" },
+    { "type": "image_picker", "id": "photo", "label": "Customer photo", "info": "Only with the customer's permission" }
+  ]
+}
+{% endschema %}

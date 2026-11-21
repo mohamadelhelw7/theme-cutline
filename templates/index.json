@@ -1,0 +1,279 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tape-hero",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "media_position": "end",
+        "height": "large",
+        "aspect_ratio": "0.8",
+        "aspect_ratio_mobile": "same",
+        "eyebrow": "New season",
+        "heading": "Cut to *measure*",
+        "text": "<p>Shirts, trousers and jackets in clean cuts and honest cloth.</p>",
+        "button_label": "Shop new in",
+        "button_label_2": "Shirts",
+        "show_tape": true,
+        "tape_text": "New season, Shirts, Trousers, Jackets",
+        "tape_numbers": true,
+        "tape_angle": "slight",
+        "tape_speed": 45,
+        "padding_top": "small",
+        "padding_bottom": "medium"
+      }
+    },
+    "new_in": {
+      "type": "featured-products",
+      "blocks": {
+        "tab_new": {
+          "type": "tab",
+          "settings": {
+            "label": "New drop",
+            "show": "newest"
+          }
+        },
+        "tab_all": {
+          "type": "tab",
+          "settings": {
+            "label": "All",
+            "show": "all"
+          }
+        },
+        "tab_sale": {
+          "type": "tab",
+          "settings": {
+            "label": "On sale",
+            "show": "on_sale"
+          }
+        }
+      },
+      "block_order": [
+        "tab_new",
+        "tab_all",
+        "tab_sale"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Just in",
+        "heading": "New *in*",
+        "view_all_link": "/collections/all",
+        "view_all_label": "View all",
+        "view_all_position": "header",
+        "header_alignment": "start",
+        "tab_style": "underline",
+        "layout": "slider",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "mobile_layout": "swipe",
+        "padding_top": "large",
+        "padding_bottom": "large"
+      }
+    },
+    "rail": {
+      "type": "suit-rail",
+      "blocks": {
+        "h1": {
+          "type": "_suit-hanger",
+          "settings": {
+            "label": "Shirts"
+          }
+        },
+        "h2": {
+          "type": "_suit-hanger",
+          "settings": {
+            "label": "Trousers"
+          }
+        },
+        "h3": {
+          "type": "_suit-hanger",
+          "settings": {
+            "label": "Jackets"
+          }
+        },
+        "h4": {
+          "type": "_suit-hanger",
+          "settings": {
+            "label": "Knitwear"
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Shop by category",
+        "heading": "On the *rail*",
+        "columns": 4,
+        "rail_style": "steel",
+        "show_tickets": true,
+        "padding_top": "large",
+        "padding_bottom": "large"
+      }
+    },
+    "strip": {
+      "type": "tape-strip",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "text": "New season, Shirts, Trousers, Jackets, Knitwear",
+        "numbers": true,
+        "angle": "slight",
+        "size": "regular",
+        "cross": true,
+        "text_2": "Cut to measure, New season",
+        "speed": 40,
+        "padding_top": "none",
+        "padding_bottom": "none"
+      }
+    },
+    "statement": {
+      "type": "scroll-text",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Our way",
+        "text": "Clean cuts, honest cloth and clothes that *fit* the way they should.",
+        "size": "large",
+        "alignment": "center",
+        "length": "medium"
+      }
+    },
+    "compare": {
+      "type": "before-after",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "wall_scheme": "scheme-2",
+        "before_label": "Smart",
+        "after_label": "Casual",
+        "start": 50,
+        "eyebrow": "Before and after",
+        "heading": "One piece, *two ways*",
+        "button_label": "Shop the piece",
+        "padding_top": "large",
+        "padding_bottom": "large"
+      }
+    },
+    "reviews": {
+      "type": "ticket-line",
+      "blocks": {
+        "t1": {
+          "type": "_review-ticket"
+        },
+        "t2": {
+          "type": "_review-ticket"
+        },
+        "t3": {
+          "type": "_review-ticket"
+        },
+        "t4": {
+          "type": "_review-ticket"
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "eyebrow": "Reviews",
+        "heading": "Pinned by *you*",
+        "columns": 4,
+        "padding_top": "large",
+        "padding_bottom": "large"
+      }
+    },
+    "reels": {
+      "type": "reels",
+      "blocks": {
+        "r1": {
+          "type": "_reel"
+        },
+        "r2": {
+          "type": "_reel"
+        },
+        "r3": {
+          "type": "_reel"
+        },
+        "r4": {
+          "type": "_reel"
+        },
+        "r5": {
+          "type": "_reel"
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Worn by you",
+        "heading": "How you *wear it*",
+        "padding_bottom": "large",
+        "chip_scheme": "scheme-1",
+        "padding_top": "large"
+      }
+    },
+    "support": {
+      "type": "customer-support",
+      "blocks": {
+        "whatsapp": {
+          "type": "_support-channel",
+          "settings": {
+            "channel": "whatsapp"
+          }
+        },
+        "email": {
+          "type": "_support-channel",
+          "settings": {
+            "channel": "email",
+            "title": "Email us",
+            "text": "Send us your question or your order number",
+            "link_label": "Send an email"
+          }
+        },
+        "help": {
+          "type": "_support-channel",
+          "settings": {
+            "channel": "link",
+            "icon": "truck",
+            "title": "Delivery and returns",
+            "text": "Add a link to your shipping or returns page",
+            "link_label": "Read more"
+          }
+        }
+      },
+      "block_order": [
+        "whatsapp",
+        "email",
+        "help"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "layout": "cards",
+        "card_style": "outline",
+        "eyebrow": "Customer care",
+        "heading": "Ask the *workroom*"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "new_in",
+    "rail",
+    "strip",
+    "statement",
+    "compare",
+    "reviews",
+    "reels",
+    "support"
+  ]
+}

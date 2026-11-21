@@ -1,0 +1,277 @@
+{%- comment -%}
+  Review tickets: customer reviews written on card tickets, pinned with safety pins along a strip of
+  measuring tape, each at a slight angle. The tickets sway into place when the tape comes into view.
+  On phones the tape scrolls sideways.
+{%- endcomment -%}
+
+{%- assign heading_id = 'TicketLineHeading-' | append: section.id -%}
+
+<section
+  class="section color-{{ section.settings.color_scheme }}"
+  style="--pt: var(--space-{{ section.settings.padding_top }}); --pb: var(--space-{{ section.settings.padding_bottom }});"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="page-width">
+    {% render 'section-header',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      heading_id: heading_id,
+      description: section.settings.description,
+      alignment: 'start'
+    %}
+    <review-line class="tline" style="--tline-cols: {{ section.settings.columns }};">
+      <ul class="tline__row" role="list">
+        {% content_for 'blocks' %}
+      </ul>
+    </review-line>
+  </div>
+</section>
+
+{% javascript %}
+  if (!customElements.get('review-line')) {
+    class ReviewLine extends HTMLElement {
+      connectedCallback() {
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          this.classList.add('is-in');
+          return;
+        }
+        this.observer = new IntersectionObserver(
+          (entries) => {
+            if (!entries[0].isIntersecting) return;
+            this.classList.add('is-in');
+            this.observer.disconnect();
+          },
+          { threshold: 0.25 }
+        );
+        this.observer.observe(this);
+      }
+      disconnectedCallback() {
+        this.observer?.disconnect();
+      }
+    }
+    customElements.define('review-line', ReviewLine);
+  }
+{% endjavascript %}
+
+{% stylesheet %}
+  review-line {
+    display: block;
+  }
+  .tline {
+    position: relative;
+    padding-top: 18px;
+  }
+  .tline::before {
+    content: '';
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: 12px;
+    height: 20px;
+    background-color: var(--tape, #f2c230);
+    background-image:
+      repeating-linear-gradient(90deg, var(--tape-text, #141414) 0 1.5px, transparent 1.5px 40px),
+      repeating-linear-gradient(90deg, transparent 0 20px, var(--tape-text, #141414) 20px 21px, transparent 21px 40px),
+      repeating-linear-gradient(90deg, var(--tape-text, #141414) 0 1px, transparent 1px 4px);
+    background-size: 100% 11px, 100% 7px, 100% 4px;
+    background-repeat: no-repeat;
+    box-shadow: 0 8px 14px -10px rgb(0 0 0 / 0.4);
+    rotate: -0.4deg;
+  }
+  .tline__row {
+    display: grid;
+    grid-template-columns: repeat(var(--tline-cols, 4), minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 26px);
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rticket {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+    transform-origin: 50% 0;
+    rotate: 1.5deg;
+  }
+  .rticket:nth-child(2n) {
+    rotate: -2deg;
+  }
+  .rticket:nth-child(3n) {
+    rotate: 0.8deg;
+  }
+  .rticket__pin {
+    position: relative;
+    z-index: 2;
+    width: 48px;
+    height: 19px;
+    margin-top: 4px;
+    rotate: -78deg;
+    translate: 0 10px;
+  }
+  .rticket__paper {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 30px 18px 18px;
+    border: 1px solid var(--color-text);
+    border-radius: 0;
+    background: var(--ticket-paper, var(--color-bg));
+    color: var(--color-text);
+    box-shadow: 0 22px 34px -26px rgb(0 0 0 / 0.45);
+  }
+  /* The ticket's stub: a perforated line under the pin */
+  .rticket__paper::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 16px;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--color-text) 0 4px, transparent 4px 8px);
+    opacity: 0.4;
+  }
+  .rticket__photo {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 0;
+    background: var(--tape-tint, var(--tint-1));
+  }
+  .rticket__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rticket__stars {
+    color: var(--color-accent);
+    letter-spacing: 0.12em;
+    font-size: 0.875rem;
+  }
+  .rticket__stars .is-off {
+    opacity: 0.25;
+  }
+  .rticket__quote {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .rticket__quote p {
+    margin: 0;
+  }
+  .rticket__who {
+    display: grid;
+    gap: 2px;
+    font-size: 0.8125rem;
+  }
+  .rticket__name {
+    font-weight: 600;
+  }
+  .rticket__product {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+  .rticket__product:hover {
+    color: var(--color-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tline .rticket {
+      opacity: 0;
+    }
+    .tline.is-in .rticket {
+      animation: rticket-in 1.5s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+    }
+    .tline.is-in .rticket:nth-child(2) { animation-delay: 0.12s; }
+    .tline.is-in .rticket:nth-child(3) { animation-delay: 0.24s; }
+    .tline.is-in .rticket:nth-child(4) { animation-delay: 0.36s; }
+    .tline.is-in .rticket:nth-child(n + 5) { animation-delay: 0.48s; }
+  }
+  @keyframes rticket-in {
+    0% { opacity: 0; transform: rotate(-9deg); }
+    40% { opacity: 1; transform: rotate(5deg); }
+    70% { transform: rotate(-2deg); }
+    100% { opacity: 1; transform: rotate(0deg); }
+  }
+  .tline.is-in .rticket {
+    opacity: 1;
+  }
+  @media (max-width: 989px) {
+    .tline__row {
+      grid-template-columns: repeat(min(var(--tline-cols, 4), 2), minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 749px) {
+    .tline__row {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 10px;
+    }
+    .tline__row::-webkit-scrollbar {
+      display: none;
+    }
+    .rticket {
+      flex: 0 0 78%;
+      scroll-snap-align: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Review tickets",
+  "tag": "div",
+  "class": "ticket-line-section",
+  "max_blocks": 12,
+  "blocks": [{ "type": "_review-ticket" }],
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" },
+    { "type": "text", "id": "eyebrow", "label": "Small title", "default": "Reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Notes from *you*" },
+    { "type": "richtext", "id": "description", "label": "Description" },
+    { "type": "range", "id": "columns", "label": "Tickets per row on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "select",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "large"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Review tickets",
+      "blocks": [
+        { "type": "_review-ticket" },
+        { "type": "_review-ticket" },
+        { "type": "_review-ticket" },
+        { "type": "_review-ticket" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,115 @@
+{%- comment -%}
+  Tape strip: the measuring tape on its own between two sections, with its ticks, numbers and
+  words rolling along it. It can lie straight or at an angle, and a second tape can cross it.
+{%- endcomment -%}
+
+{%- liquid
+  assign strip_class = ''
+  case section.settings.angle
+    when 'slight'
+      assign strip_class = 'tape-band--tilt'
+    when 'steep'
+      assign strip_class = 'tape-band--tilt-steep'
+  endcase
+  if section.settings.size == 'large'
+    assign strip_class = strip_class | append: ' tape-band--large'
+  endif
+-%}
+
+<div
+  class="tstrip{% if section.settings.cross %} tstrip--cross{% endif %}{% if section.settings.angle != 'straight' %} tstrip--angled{% endif %} color-{{ section.settings.color_scheme }}"
+  style="--pt: var(--space-{{ section.settings.padding_top }}); --pb: var(--space-{{ section.settings.padding_bottom }});"
+>
+  {% render 'tape-band', text: section.settings.text, class: strip_class, speed: section.settings.speed, numbers: section.settings.numbers %}
+  {%- if section.settings.cross and section.settings.text_2 != blank -%}
+    {% render 'tape-band', text: section.settings.text_2, class: 'tstrip__second tape-band--tilt', speed: section.settings.speed, numbers: section.settings.numbers %}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .tstrip {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    overflow: hidden;
+    padding-block: var(--pt) var(--pb);
+  }
+  .tstrip--angled {
+    padding-block: calc(var(--pt) + 34px) calc(var(--pb) + 34px);
+  }
+  .tstrip--cross > .tape-band {
+    grid-area: 1 / 1;
+  }
+  .tstrip__second {
+    rotate: 3deg;
+    background: var(--color-text);
+    color: var(--color-bg);
+    z-index: -1;
+  }
+  .tstrip__second .tape-band__track {
+    animation-direction: reverse;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tape strip",
+  "tag": "div",
+  "class": "tape-strip-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "text", "label": "Words", "info": "Separate with commas", "default": "New season, Shirts, Trousers, Jackets, Knitwear" },
+    { "type": "checkbox", "id": "numbers", "label": "Print the centimetre numbers on the tape", "default": true },
+    {
+      "type": "select",
+      "id": "angle",
+      "label": "Angle",
+      "options": [
+        { "value": "straight", "label": "Straight" },
+        { "value": "slight", "label": "Slight" },
+        { "value": "steep", "label": "Steep" }
+      ],
+      "default": "slight"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "regular", "label": "Regular" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "regular"
+    },
+    { "type": "checkbox", "id": "cross", "label": "Cross it with a second tape", "default": false },
+    { "type": "text", "id": "text_2", "label": "Words on the second tape", "default": "Cut to measure, New season" },
+    { "type": "range", "id": "speed", "label": "Speed", "min": 20, "max": 80, "step": 5, "unit": "s", "default": 40, "info": "Seconds for one loop. Higher is slower." },
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "select",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [{ "name": "Tape strip" }]
+}
+{% endschema %}

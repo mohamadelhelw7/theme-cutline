@@ -1,0 +1,338 @@
+{%- comment -%}
+  Tape hero: a bold condensed headline beside one photo (or a video, or two photos), with a tailor's
+  measuring tape laid across both at an angle, its ticks, numbers and words rolling slowly. The photo keeps a set height, adapts to its own shape or uses a chosen ratio.
+{%- endcomment -%}
+
+{%- liquid
+  assign hero_image = section.settings.image | default: section.settings.image_mobile
+  assign has_media = false
+  if hero_image != blank or section.settings.video != blank
+    assign has_media = true
+  endif
+  assign media_class = 'thero__media thero__media--' | append: section.settings.height
+  assign media_style = ''
+  if section.settings.height == 'adapt' or section.settings.height == 'ratio'
+    assign media_class = media_class | append: ' hero-fit'
+    capture media_style
+      render 'hero-ratio', mode: section.settings.height, ratio: section.settings.aspect_ratio, ratio_mobile: section.settings.aspect_ratio_mobile, video: section.settings.video, image: hero_image, image_2: section.settings.image_2, image_mobile: section.settings.image_mobile
+    endcapture
+  endif
+  assign hero_alt = section.settings.heading | remove: '*' | strip_newlines
+  assign tape_class = 'thero__tape'
+  case section.settings.tape_angle
+    when 'slight'
+      assign tape_class = tape_class | append: ' tape-band--tilt'
+    when 'steep'
+      assign tape_class = tape_class | append: ' tape-band--tilt-steep'
+  endcase
+-%}
+
+<section
+  class="thero thero--media-{{ section.settings.media_position }} color-{{ section.settings.color_scheme }}"
+  style="--pt: var(--space-{{ section.settings.padding_top }}); --pb: var(--space-{{ section.settings.padding_bottom }});"
+  data-no-reveal
+>
+  <div class="thero__grid page-width">
+    <div class="thero__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="thero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="thero__heading h0">{% render 'accent-text', text: section.settings.heading %}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="thero__text rte">{{ section.settings.text }}</div>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank or section.settings.button_label_2 != blank -%}
+        <div class="thero__buttons">
+          {%- if section.settings.button_label != blank -%}
+            <a class="button button--primary" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.button_label_2 != blank -%}
+            <a class="button button--secondary" href="{{ section.settings.button_link_2 | default: routes.collections_url }}">{{ section.settings.button_label_2 | escape }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="{{ media_class }}"{% if media_style != blank %} style="{{ media_style | strip }}"{% endif %}>
+      {%- if has_media -%}
+        {% render 'hero-media',
+          video: section.settings.video,
+          image: hero_image,
+          image_2: section.settings.image_2,
+          image_mobile: section.settings.image_mobile,
+          alt: hero_alt,
+          sizes: '(min-width: 990px) 50vw, 100vw'
+        %}
+      {%- else -%}
+        {% render 'media-placeholder', kind: 'hero' %}
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if section.settings.show_tape -%}
+    <div class="thero__tape-wrap">
+      {% render 'tape-band', text: section.settings.tape_text, class: tape_class, speed: section.settings.tape_speed, numbers: section.settings.tape_numbers %}
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .thero {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--pt) var(--pb);
+  }
+  .thero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: end;
+    gap: 32px clamp(28px, 5vw, 80px);
+  }
+  .thero--media-start .thero__media {
+    order: -1;
+  }
+  .thero__copy {
+    display: grid;
+    gap: 18px;
+    align-content: end;
+    padding-bottom: clamp(48px, 7vw, 110px);
+  }
+  .thero__eyebrow {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    letter-spacing: var(--label-ls);
+    text-transform: var(--label-case);
+  }
+  .thero__heading {
+    margin: 0;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.92;
+    max-width: 11ch;
+    text-wrap: balance;
+  }
+  .thero__text {
+    max-width: 42ch;
+    color: var(--color-muted);
+  }
+  .thero__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .thero__media {
+    position: relative;
+    overflow: hidden;
+    background: var(--tape-tint, var(--color-surface));
+  }
+  .thero__media--full {
+    height: calc(100svh - var(--header-height, 0px) - 40px);
+    min-height: 480px;
+  }
+  .thero__media--large {
+    height: min(82svh, 820px);
+    min-height: 440px;
+  }
+  .thero__media--medium {
+    height: min(62svh, 620px);
+    min-height: 360px;
+  }
+  .thero__media .media-placeholder {
+    position: absolute;
+    inset: 0;
+  }
+  .thero__tape-wrap {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--pb) + clamp(18px, 4vw, 54px));
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .thero__heading,
+    .thero__text,
+    .thero__buttons {
+      animation: thero-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .thero__text {
+      animation-delay: 0.12s;
+    }
+    .thero__buttons {
+      animation-delay: 0.22s;
+    }
+    .thero__media {
+      animation: thero-photo 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .thero__tape-wrap {
+      animation: thero-tape 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+    }
+  }
+  @keyframes thero-in {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+  @keyframes thero-photo {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes thero-tape {
+    from {
+      opacity: 0;
+      translate: -40px 0;
+    }
+  }
+  @media (max-width: 989px) {
+    .thero__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .thero__copy {
+      padding-bottom: 0;
+    }
+    .thero--media-start .thero__media {
+      order: 0;
+    }
+    .thero__media--full,
+    .thero__media--large {
+      height: 70svh;
+      min-height: 380px;
+    }
+    .thero__media--medium {
+      height: 52svh;
+      min-height: 320px;
+    }
+    .thero__tape-wrap {
+      bottom: calc(var(--pb) + 28px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tape hero",
+  "tag": "div",
+  "class": "tape-hero-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Photo or video" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "image_picker", "id": "image_2", "label": "Second image", "info": "Shown beside the first. Stacks under it on phones." },
+    { "type": "image_picker", "id": "image_mobile", "label": "Phone image", "info": "Replaces the images on phones" },
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays muted on a loop instead of the images" },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Photo position on computers",
+      "options": [
+        { "value": "end", "label": "After the text" },
+        { "value": "start", "label": "Before the text" }
+      ],
+      "default": "end"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "full", "label": "Full screen" },
+        { "value": "large", "label": "Large" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "adapt", "label": "Adapt to the image or video" },
+        { "value": "ratio", "label": "Aspect ratio below" }
+      ],
+      "default": "large",
+      "info": "Adapt shows the whole image at its own shape"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        { "value": "1.778", "label": "16:9 wide" },
+        { "value": "1.5", "label": "3:2" },
+        { "value": "1.333", "label": "4:3" },
+        { "value": "1", "label": "1:1 square" },
+        { "value": "0.8", "label": "4:5 portrait" },
+        { "value": "0.667", "label": "2:3 portrait" }
+      ],
+      "default": "0.8"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio_mobile",
+      "label": "Aspect ratio on phones",
+      "options": [
+        { "value": "same", "label": "Same as desktop" },
+        { "value": "adapt", "label": "Adapt to the image" },
+        { "value": "1", "label": "1:1 square" },
+        { "value": "0.8", "label": "4:5 portrait" },
+        { "value": "0.667", "label": "2:3 portrait" },
+        { "value": "0.5625", "label": "9:16 tall" }
+      ],
+      "default": "same"
+    },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "eyebrow", "label": "Small title", "default": "New season" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Wrap words in *asterisks* to set them on a strip of tape", "default": "Cut to *measure*" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Shirts, trousers and jackets in clean cuts and honest cloth.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop new in" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to all products" },
+    { "type": "text", "id": "button_label_2", "label": "Second button label", "default": "Shirts" },
+    { "type": "url", "id": "button_link_2", "label": "Second button link" },
+    { "type": "header", "content": "Measuring tape" },
+    { "type": "checkbox", "id": "show_tape", "label": "Lay a measuring tape across the hero", "default": true },
+    { "type": "text", "id": "tape_text", "label": "Words printed on the tape", "info": "Separate with commas. Leave empty for a plain tape with numbers.", "default": "New season, Shirts, Trousers, Jackets" },
+    { "type": "checkbox", "id": "tape_numbers", "label": "Print the centimetre numbers on the tape", "default": true },
+    {
+      "type": "select",
+      "id": "tape_angle",
+      "label": "Tape angle",
+      "options": [
+        { "value": "straight", "label": "Straight" },
+        { "value": "slight", "label": "Slight" },
+        { "value": "steep", "label": "Steep" }
+      ],
+      "default": "slight"
+    },
+    { "type": "range", "id": "tape_speed", "label": "Tape speed", "min": 20, "max": 80, "step": 5, "unit": "s", "default": 45, "info": "Seconds for one loop. Higher is slower." },
+    { "type": "header", "content": "Spacing" },
+    {
+      "type": "select",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "select",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
+    }
+  ],
+  "presets": [{ "name": "Tape hero" }]
+}
+{% endschema %}

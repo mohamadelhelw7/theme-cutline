@@ -1,0 +1,77 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "announcement": {
+      "type": "announcement-bar",
+      "blocks": {
+        "a_1": {
+          "type": "_announcement",
+          "settings": {
+            "text": "New in: shirts and trousers for the season",
+            "link": "shopify://collections/all"
+          }
+        },
+        "a_2": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Find your size with the size guide on every product"
+          }
+        },
+        "a_3": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Questions? Chat with us on WhatsApp"
+          }
+        }
+      },
+      "block_order": [
+        "a_1",
+        "a_2",
+        "a_3"
+      ],
+      "settings": {
+        "color_scheme": "scheme-3",
+        "show_country": false,
+        "show_language": false,
+        "mode": "scroll",
+        "speed": 40,
+        "direction": "forward",
+        "rotate_seconds": 4,
+        "text_size": "small",
+        "label_font": true,
+        "rule_below": false
+      }
+    },
+    "header": {
+      "type": "cutline-header",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "logo_width": 120,
+        "logo_width_mobile": 95,
+        "logo_position": "center",
+        "height": "standard",
+        "sticky": "scroll_up",
+        "show_border": true,
+        "transparent_home": false,
+        "menu": "main-menu",
+        "menu_style": "mega",
+        "action_style": "words",
+        "show_search": true,
+        "search_hints": "shirts, trousers, jackets, new in",
+        "show_account": true,
+        "show_saved": false,
+        "show_language": true,
+        "show_country": false,
+        "drawer_show_whatsapp": true,
+        "drawer_show_localization": true,
+        "drawer_show_social": true,
+        "logo_tape": true
+      }
+    }
+  },
+  "order": [
+    "announcement",
+    "header"
+  ]
+}
