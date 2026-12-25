@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- New: Theme settings → Store name → Store name on the site. The header, footer and menus show it instead of the name in Shopify settings (it starts as Cutline). The password page still shows the name in Shopify settings.
+
 ## 1.0.2
 - **Fixed: ticked add-ons were not added to the cart.** The add-ons offered under Add to cart (upsell checkboxes) were skipped when Add to cart was pressed, so only the product went into the cart. They are now added with it.
 

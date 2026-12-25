@@ -2,10 +2,22 @@
   {
     "name": "theme_info",
     "theme_name": "Cutline",
-    "theme_version": "1.0.2",
+    "theme_version": "1.0.3",
     "theme_author": "Mohamed Elhelw",
     "theme_documentation_url": "https://github.com/mohamadelhelw7/theme-cutline",
     "theme_support_url": "https://github.com/mohamadelhelw7/theme-cutline"
+  },
+  {
+    "name": "Store name",
+    "settings": [
+      {
+        "type": "text",
+        "id": "site_name",
+        "label": "Store name on the site",
+        "default": "Cutline",
+        "info": "Shows in the header, footer and menus instead of the name in Shopify settings. Leave it empty to use that name. The password page always shows the name in Shopify settings."
+      }
+    ]
   },
   {
     "name": "Colors",
